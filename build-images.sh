@@ -14,14 +14,17 @@ images=()
 repobase="${REPOBASE:-ghcr.io/nethserver}"
 # Configure the image name
 reponame="tailscale"
-
+# Node.js 25+ no longer ships Corepack, install it from npm
+# renovate: datasource=npm packageName=corepack
+corepack_version=0.36.0
 # Create a new empty container image
 container=$(buildah from scratch)
 
 # Reuse existing nodebuilder-tailscale container, to speed up builds
 if ! buildah containers --format "{{.ContainerName}}" | grep -q nodebuilder-tailscale; then
     echo "Pulling NodeJS runtime..."
-    buildah from --name nodebuilder-tailscale -v "${PWD}:/usr/src:Z" docker.io/library/node:lts
+    buildah from --name nodebuilder-tailscale -v "${PWD}:/usr/src:Z" docker.io/library/node:26.13.1-slim
+    buildah run nodebuilder-tailscale sh -c "npm install -g corepack@${corepack_version} && corepack enable"
 fi
 
 echo "Build static UI files with node..."
@@ -39,7 +42,7 @@ buildah config --entrypoint=/ \
     --label="org.nethserver.authorizations=" \
     --label="org.nethserver.tcp-ports-demand=0" \
     --label="org.nethserver.rootfull=0" \
-	--label="org.nethserver.min-core=3.12.4-0" \
+	--label="org.nethserver.min-core=3.20.1" \
     --label="org.nethserver.images=docker.io/tailscale/tailscale:v1.104.7" \
     "${container}"
 # Commit the image
