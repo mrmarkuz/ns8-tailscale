@@ -23,7 +23,7 @@ container=$(buildah from scratch)
 # Reuse existing nodebuilder-tailscale container, to speed up builds
 if ! buildah containers --format "{{.ContainerName}}" | grep -q nodebuilder-tailscale; then
     echo "Pulling NodeJS runtime..."
-    buildah from --name nodebuilder-tailscale -v "${PWD}:/usr/src:Z" docker.io/library/node:26.13.1-slim
+    buildah from --name nodebuilder-tailscale -v "${PWD}:/usr/src:Z" docker.io/library/node:26.14.0-slim
     buildah run nodebuilder-tailscale sh -c "npm install -g corepack@${corepack_version} && corepack enable"
 fi
 
